@@ -32,24 +32,21 @@ jobs:
           sdkmanager "platforms;android-36.1" \
                      "build-tools;36.0.0"
 
-      - name: Generate debug keystore
+      - name: Set up permanent signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p "$HOME/.android"
+          set -e
 
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair \
-              -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing"
+            exit 1
           fi
 
-          cp debug.keystore "$HOME/.android/debug.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/arisen-release.jks"
+
+          test -s "$RUNNER_TEMP/arisen-release.jks"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -58,6 +55,8 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          set -e
+
           if [ -z "$GOOGLE_SERVICES_JSON" ]; then
             echo "::error::GOOGLE_SERVICES_JSON secret is missing"
             exit 1
@@ -71,24 +70,44 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug --stacktrace
 
-      - name: Print APK signing certificate fingerprints
+      - name: Sign APK with permanent certificate
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+
+          if [ -z "$ANDROID_KEY_ALIAS" ] || \
+             [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || \
+             [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Signing secrets are missing"
+            exit 1
+          fi
+
+          mkdir -p app/build/outputs/apk/signed
+
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             app/build/outputs/apk/signed/ARISEN.apk
+
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/arisen-release.jks" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out app/build/outputs/apk/signed/ARISEN.apk \
+            app/build/outputs/apk/signed/ARISEN.apk
+
+      - name: Verify APK signing certificate
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" \
-            verify --print-certs \
-            app/build/outputs/apk/debug/app-debug.apk
+            verify --verbose --print-certs \
+            app/build/outputs/apk/signed/ARISEN.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ARISEN-Android-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload debug keystore for backup
-        uses: actions/upload-artifact@v4
-        with:
-          name: ARISEN-Debug-Keystore
-          path: debug.keystore
+          path: app/build/outputs/apk/signed/ARISEN.apk
           if-no-files-found: error
           retention-days: 30
