@@ -1,0 +1,397 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function optStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.educationalLevel is string && data.educationalLevel.size() >= 1 && data.educationalLevel.size() <= 60 &&
+             data.boardOrUniversity is string && data.boardOrUniversity.size() >= 1 && data.boardOrUniversity.size() <= 100 &&
+             data.classOrCourse is string && data.classOrCourse.size() >= 1 && data.classOrCourse.size() <= 80 &&
+             data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 40 &&
+             data.xpPoints is int && data.xpPoints >= 0 && data.xpPoints <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             optStr(data, 'mobileNumber', 20) &&
+             optStr(data, 'ageOrDob', 30) &&
+             optStr(data, 'gender', 30) &&
+             optStr(data, 'subjectCombination', 200) &&
+             optStr(data, 'institution', 150) &&
+             optStr(data, 'stateName', 60) &&
+             optStr(data, 'district', 60) &&
+             optStr(data, 'city', 60) &&
+             optStr(data, 'learningPreference', 80) &&
+             optStr(data, 'academicInterests', 300) &&
+             optStr(data, 'careerInterests', 300) &&
+             (!('onboardingDone' in data) || data.onboardingDone is bool) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMentorConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.mentorName is string && data.mentorName.size() >= 1 && data.mentorName.size() <= 40 &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 50 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.visualMode is string && data.visualMode.size() >= 1 && data.visualMode.size() <= 40 &&
+             data.outfitTheme is string && data.outfitTheme.size() >= 1 && data.outfitTheme.size() <= 40 &&
+             data.personality is string && data.personality.size() >= 1 && data.personality.size() <= 60 &&
+             data.voiceStyle is string && data.voiceStyle.size() >= 1 && data.voiceStyle.size() <= 40 &&
+             data.voiceSpeed is number && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 2.0 &&
+             data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0 &&
+             data.teachingDepth is string && data.teachingDepth.size() >= 1 && data.teachingDepth.size() <= 40 &&
+             data.explanationLength is string && data.explanationLength.size() >= 1 && data.explanationLength.size() <= 40 &&
+             data.examOriented is bool &&
+             data.stepByStep is bool &&
+             optStr(data, 'customGreeting', 200) &&
+             optStr(data, 'languageCode', 20) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.priority is string && data.priority.size() >= 1 && data.priority.size() <= 20 &&
+             data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 20 &&
+             data.completed is bool &&
+             data.xpReward is int && data.xpReward >= 0 && data.xpReward <= 500 &&
+             data.reminderEnabled is bool &&
+             optStr(data, 'dueLabel', 60) &&
+             optStr(data, 'notes', 500) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedArtifact(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.artifactType is string && data.artifactType.size() >= 1 && data.artifactType.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 30000 &&
+             data.marksTag is string && data.marksTag.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTopicProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.board is string && data.board.size() >= 1 && data.board.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 120 &&
+             data.completed is bool &&
+             data.masteryScore is int && data.masteryScore >= 0 && data.masteryScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTrackedJobNotice(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.companyOrDept is string && data.companyOrDept.size() >= 1 && data.companyOrDept.size() <= 120 &&
+             data.postName is string && data.postName.size() >= 1 && data.postName.size() <= 120 &&
+             data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 50 &&
+             data.qualifications is string && data.qualifications.size() >= 1 && data.qualifications.size() <= 200 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+             data.workMode is string && data.workMode.size() >= 1 && data.workMode.size() <= 40 &&
+             data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120 &&
+             data.verificationStatus in ['OFFICIAL_PORTAL', 'UNVERIFIED_USER_INPUT'] &&
+             data.stage in ['SAVED', 'APPLIED', 'SHORTLISTED', 'INTERVIEW', 'OFFER', 'ARCHIVED'] &&
+             data.bookmarked is bool &&
+             data.deadlineEpochMs is int && data.deadlineEpochMs >= 0 && data.deadlineEpochMs <= 4102444800000 &&
+             optStr(data, 'ageLimit', 80) &&
+             optStr(data, 'salary', 100) &&
+             optStr(data, 'vacancies', 80) &&
+             optStr(data, 'applicationFee', 80) &&
+             optStr(data, 'startDate', 40) &&
+             optStr(data, 'lastDate', 40) &&
+             optStr(data, 'selectionProcess', 300) &&
+             optStr(data, 'officialLink', 300) &&
+             optStr(data, 'publishedDate', 40) &&
+             optStr(data, 'notes', 1000) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmploymentAlertConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.educationTier is string && data.educationTier.size() >= 1 && data.educationTier.size() <= 60 &&
+             data.experienceLevel is string && data.experienceLevel.size() >= 1 && data.experienceLevel.size() <= 60 &&
+             data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 40 &&
+             data.dailyAlertsEnabled is bool &&
+             optStr(data, 'skills', 400) &&
+             optStr(data, 'preferredSectors', 300) &&
+             optStr(data, 'preferredLocations', 200) &&
+             optStr(data, 'workModes', 150) &&
+             optStr(data, 'careerGoal', 250) &&
+             optStr(data, 'inclusionFocus', 150) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'email', 'educationalLevel',
+                         'boardOrUniversity', 'classOrCourse', 'preferredLanguage',
+                         'xpPoints', 'streakDays', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'mobileNumber', 'ageOrDob',
+                         'gender', 'educationalLevel', 'boardOrUniversity', 'classOrCourse',
+                         'subjectCombination', 'institution', 'stateName', 'district', 'city',
+                         'preferredLanguage', 'learningPreference', 'academicInterests',
+                         'careerInterests', 'xpPoints', 'streakDays', 'onboardingDone',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStudentProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidStudentProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'mobileNumber', 'ageOrDob', 'gender',
+                         'educationalLevel', 'boardOrUniversity', 'classOrCourse',
+                         'subjectCombination', 'institution', 'stateName', 'district', 'city',
+                         'preferredLanguage', 'learningPreference', 'academicInterests',
+                         'careerInterests', 'xpPoints', 'streakDays', 'onboardingDone', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /mentorConfig/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(configId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'mentorName', 'avatarId', 'category', 'visualMode',
+                           'outfitTheme', 'personality', 'voiceStyle', 'voiceSpeed',
+                           'voicePitch', 'teachingDepth', 'explanationLength',
+                           'examOriented', 'stepByStep', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'mentorName', 'avatarId', 'category', 'visualMode',
+                           'outfitTheme', 'personality', 'voiceStyle', 'voiceSpeed',
+                           'voicePitch', 'teachingDepth', 'explanationLength',
+                           'examOriented', 'stepByStep', 'customGreeting', 'languageCode',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMentorConfig(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(configId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidMentorConfig(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'mentorName', 'avatarId', 'category', 'visualMode',
+                           'outfitTheme', 'personality', 'voiceStyle', 'voiceSpeed',
+                           'voicePitch', 'teachingDepth', 'explanationLength',
+                           'examOriented', 'stepByStep', 'customGreeting', 'languageCode',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(configId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'subject', 'category', 'priority',
+                           'difficulty', 'completed', 'xpReward', 'reminderEnabled',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'subject', 'category', 'priority',
+                           'difficulty', 'completed', 'xpReward', 'reminderEnabled',
+                           'dueLabel', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStudyTask(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidStudyTask(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subject', 'category', 'priority', 'difficulty',
+                           'completed', 'xpReward', 'reminderEnabled', 'dueLabel',
+                           'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /savedArtifacts/{artifactId} {
+        allow get: if isOwner(userId) && isValidId(artifactId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(artifactId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'artifactType', 'title', 'subject',
+                           'summary', 'content', 'marksTag', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'artifactType', 'title', 'subject',
+                           'summary', 'content', 'marksTag', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedArtifact(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(artifactId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSavedArtifact(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subject', 'summary', 'content', 'marksTag', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(artifactId);
+      }
+
+      match /syllabusProgress/{topicId} {
+        allow get: if isOwner(userId) && isValidId(topicId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'board', 'subject', 'chapter',
+                           'completed', 'masteryScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'board', 'subject', 'chapter',
+                           'completed', 'masteryScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTopicProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTopicProgress(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed', 'masteryScore', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /employmentNotices/{noticeId} {
+        allow get: if isOwner(userId) && isValidId(noticeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'companyOrDept', 'postName', 'sector',
+                           'qualifications', 'location', 'workMode', 'sourceName',
+                           'verificationStatus', 'stage', 'bookmarked', 'deadlineEpochMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'companyOrDept', 'postName', 'sector',
+                           'qualifications', 'ageLimit', 'salary', 'vacancies',
+                           'location', 'workMode', 'applicationFee', 'startDate',
+                           'lastDate', 'deadlineEpochMs', 'selectionProcess',
+                           'officialLink', 'sourceName', 'publishedDate',
+                           'verificationStatus', 'stage', 'bookmarked', 'notes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTrackedJobNotice(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTrackedJobNotice(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'companyOrDept', 'postName', 'sector', 'qualifications',
+                           'ageLimit', 'salary', 'vacancies', 'location', 'workMode',
+                           'applicationFee', 'startDate', 'lastDate', 'deadlineEpochMs',
+                           'selectionProcess', 'officialLink', 'sourceName', 'publishedDate',
+                           'verificationStatus', 'stage', 'bookmarked', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(noticeId);
+      }
+
+      match /employmentPrefs/{prefId} {
+        allow get: if isOwner(userId) && isValidId(prefId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(prefId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'educationTier', 'experienceLevel',
+                           'preferredLanguage', 'dailyAlertsEnabled',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'educationTier', 'experienceLevel', 'skills',
+                           'preferredSectors', 'preferredLocations', 'workModes',
+                           'careerGoal', 'preferredLanguage', 'inclusionFocus',
+                           'dailyAlertsEnabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidEmploymentAlertConfig(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(prefId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidEmploymentAlertConfig(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'educationTier', 'experienceLevel', 'skills',
+                           'preferredSectors', 'preferredLocations', 'workModes',
+                           'careerGoal', 'preferredLanguage', 'inclusionFocus',
+                           'dailyAlertsEnabled', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(prefId);
+      }
+    }
+  }
+}

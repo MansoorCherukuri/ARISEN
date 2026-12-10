@@ -1,0 +1,281 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Personalized educational and contact profile for an AI Block student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student" },
+        "displayName": { "type": "string", "description": "Student full name" },
+        "email": { "type": "string", "description": "Student email address" },
+        "mobileNumber": { "type": "string", "description": "Optional student mobile number" },
+        "ageOrDob": { "type": "string", "description": "Age or date of birth" },
+        "gender": { "type": "string", "description": "Optional gender" },
+        "educationalLevel": { "type": "string", "description": "School, Intermediate, Diploma, UG, Engineering, Medical, PG, Research" },
+        "boardOrUniversity": { "type": "string", "description": "Educational board or university" },
+        "classOrCourse": { "type": "string", "description": "Class, academic year, or degree course" },
+        "subjectCombination": { "type": "string", "description": "Selected subjects or specialization" },
+        "institution": { "type": "string", "description": "School or college name" },
+        "stateName": { "type": "string", "description": "Indian state or UT" },
+        "district": { "type": "string", "description": "District" },
+        "city": { "type": "string", "description": "City or town" },
+        "preferredLanguage": { "type": "string", "description": "Preferred learning language" },
+        "learningPreference": { "type": "string", "description": "Visual, Step-by-step, Exam-oriented, Practical, Concept-first" },
+        "academicInterests": { "type": "string", "description": "Academic interests" },
+        "careerInterests": { "type": "string", "description": "Career goals and target exams" },
+        "xpPoints": { "type": "integer", "description": "Cumulative XP points earned" },
+        "streakDays": { "type": "integer", "description": "Consecutive study days" },
+        "onboardingDone": { "type": "boolean", "description": "Whether initial profile setup is complete" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "educationalLevel",
+        "boardOrUniversity",
+        "classOrCourse",
+        "preferredLanguage",
+        "xpPoints",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MentorConfig": {
+      "title": "MentorConfig",
+      "description": "Customization settings for the student's personal AI Mentor.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mentorName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "category": { "type": "string" },
+        "visualMode": { "type": "string" },
+        "outfitTheme": { "type": "string" },
+        "personality": { "type": "string" },
+        "voiceStyle": { "type": "string" },
+        "voiceSpeed": { "type": "number" },
+        "voicePitch": { "type": "number" },
+        "teachingDepth": { "type": "string" },
+        "explanationLength": { "type": "string" },
+        "examOriented": { "type": "boolean" },
+        "stepByStep": { "type": "boolean" },
+        "customGreeting": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "mentorName",
+        "avatarId",
+        "category",
+        "visualMode",
+        "outfitTheme",
+        "personality",
+        "voiceStyle",
+        "voiceSpeed",
+        "voicePitch",
+        "teachingDepth",
+        "explanationLength",
+        "examOriented",
+        "stepByStep",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Study planner task or reminder item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "xpReward": { "type": "integer" },
+        "reminderEnabled": { "type": "boolean" },
+        "dueLabel": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "category",
+        "priority",
+        "difficulty",
+        "completed",
+        "xpReward",
+        "reminderEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedArtifact": {
+      "title": "SavedArtifact",
+      "description": "Saved AI-generated exam answer, question paper, study plan, quiz summary, code solution, or career roadmap.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "artifactType": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "summary": { "type": "string" },
+        "content": { "type": "string" },
+        "marksTag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "artifactType",
+        "title",
+        "subject",
+        "summary",
+        "content",
+        "marksTag",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Tracks chapter/topic completion and mastery score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "board": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "masteryScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "board",
+        "subject",
+        "chapter",
+        "completed",
+        "masteryScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackedJobNotice": {
+      "title": "TrackedJobNotice",
+      "description": "User-saved or user-parsed employment notice or official portal tracker entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "companyOrDept": { "type": "string" },
+        "postName": { "type": "string" },
+        "sector": { "type": "string" },
+        "qualifications": { "type": "string" },
+        "ageLimit": { "type": "string" },
+        "salary": { "type": "string" },
+        "vacancies": { "type": "string" },
+        "location": { "type": "string" },
+        "workMode": { "type": "string" },
+        "applicationFee": { "type": "string" },
+        "startDate": { "type": "string" },
+        "lastDate": { "type": "string" },
+        "deadlineEpochMs": { "type": "integer" },
+        "selectionProcess": { "type": "string" },
+        "officialLink": { "type": "string" },
+        "sourceName": { "type": "string" },
+        "publishedDate": { "type": "string" },
+        "verificationStatus": { "type": "string" },
+        "stage": { "type": "string" },
+        "bookmarked": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "companyOrDept",
+        "postName",
+        "sector",
+        "qualifications",
+        "location",
+        "workMode",
+        "sourceName",
+        "verificationStatus",
+        "stage",
+        "bookmarked",
+        "deadlineEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmploymentAlertConfig": {
+      "title": "EmploymentAlertConfig",
+      "description": "Personalized employment matching preferences and daily notification alert settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "educationTier": { "type": "string" },
+        "experienceLevel": { "type": "string" },
+        "skills": { "type": "string" },
+        "preferredSectors": { "type": "string" },
+        "preferredLocations": { "type": "string" },
+        "workModes": { "type": "string" },
+        "careerGoal": { "type": "string" },
+        "preferredLanguage": { "type": "string" },
+        "inclusionFocus": { "type": "string" },
+        "dailyAlertsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "educationTier",
+        "experienceLevel",
+        "preferredLanguage",
+        "dailyAlertsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student profile and XP/streak state isolated by userId"
+    },
+    "/users/{userId}/mentorConfig/{configId}": {
+      "schema": { "$ref": "#/entities/MentorConfig" },
+      "description": "Customizable AI Mentor configuration per student"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Student study tasks and reminder schedule items"
+    },
+    "/users/{userId}/savedArtifacts/{artifactId}": {
+      "schema": { "$ref": "#/entities/SavedArtifact" },
+      "description": "Saved AI exam answers, model papers, code notes, and roadmaps"
+    },
+    "/users/{userId}/syllabusProgress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Syllabus chapter completion and quiz mastery records"
+    },
+    "/users/{userId}/employmentNotices/{noticeId}": {
+      "schema": { "$ref": "#/entities/TrackedJobNotice" },
+      "description": "User-saved and AI-parsed job notifications and application tracker entries"
+    },
+    "/users/{userId}/employmentPrefs/{prefId}": {
+      "schema": { "$ref": "#/entities/EmploymentAlertConfig" },
+      "description": "User job alert preferences, eligibility filters, and daily alert toggle"
+    }
+  }
+}

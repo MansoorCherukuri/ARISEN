@@ -1,0 +1,6 @@
+{
+  "name": "ARISEN",
+  "description": "Comprehensive AI-powered educational, exam intelligence, STEM lab, coding tutor, and career guidance ecosystem for students across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
