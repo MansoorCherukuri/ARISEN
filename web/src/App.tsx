@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity, ArrowRight, BookOpen, Bot, Check, ChevronRight, CircleHelp,
-  Code2, GraduationCap, LogOut, Menu, MessageCircle, Send, ShieldCheck,
-  Sparkles, Target, Trophy, UserRound, X, Zap,
+  GraduationCap, LogOut, Menu, Send, ShieldCheck,
+  Sparkles, Target, Trophy, UserRound, Zap,
 } from "lucide-react";
 import {
   createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword,
@@ -12,7 +12,7 @@ import {
   doc, getDoc, onSnapshot, serverTimestamp, setDoc, collection, query,
   orderBy, limit,
 } from "firebase/firestore";
-import { aiModel, appCheckReady, auth, db, firebaseConfigured, googleProvider } from "./firebase";
+import { aiModel, auth, db, firebaseConfigured, googleProvider } from "./firebase";
 
 type Lesson = { id: string; title: string; subject: string; level: string; duration: string; description: string; icon: string };
 type ChatMessage = { role: "user" | "model"; text: string };
