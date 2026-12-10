@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity, ArrowRight, BookOpen, Bot, Check, ChevronRight, CircleHelp,
   Code2, GraduationCap, LogOut, Menu, MessageCircle, Send, ShieldCheck,
@@ -10,7 +10,7 @@ import {
 } from "firebase/auth";
 import {
   doc, getDoc, onSnapshot, serverTimestamp, setDoc, collection, query,
-  orderBy, limit, addDoc,
+  orderBy, limit,
 } from "firebase/firestore";
 import { aiModel, appCheckReady, auth, db, firebaseConfigured, googleProvider } from "./firebase";
 
@@ -156,7 +156,6 @@ export default function App() {
       const result = await chat.sendMessage(question);
       const answer = result.response.text() || "I couldn't generate a response. Please try again.";
       setMessages(prev => [...prev, { role: "model", text: answer }]);
-      if (db && user) await addDoc(collection(db, "users", user.uid, "tutorSessions"), { question, answer, createdAt: serverTimestamp() });
     } catch (e) {
       setMessages(prev => [...prev, { role: "model", text: e instanceof Error ? e.message : "Something went wrong. Please try again." }]);
     } finally { setSending(false); }
@@ -194,7 +193,7 @@ export default function App() {
   );
 }
 
-function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: string }) {
+function Stat({ icon, label, value, note }: { icon: ReactNode; label: string; value: string; note: string }) {
   return <div className="stat-card"><div className="stat-icon">{icon}</div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>;
 }
 function LessonCard({ lesson, done, onOpen, actionLabel }: { lesson: Lesson; done: boolean; onOpen: () => void; actionLabel?: string }) {
